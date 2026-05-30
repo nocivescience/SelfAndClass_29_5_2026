@@ -1,0 +1,53 @@
+# 1. LA CLASE MADRE (Base)
+class Empleado:
+    # El constructor. Reemplaza al impl Default o fn nuevo() de Rust.
+    # 'self' es obligatorio y equivale al '&mut self' de Rust.
+    def __init__(self, nombre, salario_base):
+        self.nombre = nombre
+        self.salario_base = salario_base
+
+    # El método mágico __str__. Define qué pasa cuando haces print(objeto).
+    def __str__(self):
+        return f"Empleado: {self.nombre} | Salario Base: ${self.salario_base}"
+
+    def calcular_pago(self):
+        return self.salario_base
+
+
+# 2. LA CLASE HIJA (Herencia y uso de SUPER)
+# Al poner (Empleado) al lado del nombre, Gerente "hereda" todo lo de Empleado.
+class Gerente(Empleado):
+    def __init__(self, nombre, salario_base, bono):
+        # ¡Aquí usamos SUPER()! 
+        # Le decimos a Python: "Ejecuta primero el constructor de la clase madre (Empleado)"
+        # para que configure el nombre y el salario base por nosotros.
+        super().__init__(nombre, salario_base)
+        
+        # Luego configuramos lo que es exclusivo del Gerente
+        self.bono = bono
+
+    # Modificamos el comportamiento de __str__ para los Gerentes
+    def __str__(self):
+        # Podemos usar super().__str__() para obtener el texto de la madre y sumarle cosas
+        return super().__str__() + f" | Bono: ${self.bono}"
+
+    # Modificamos el cálculo del pago
+    def calcular_pago(self):
+        # El pago de un gerente es su salario base (calculado por la madre) + su bono
+        return super().calcular_pago() + self.bono
+
+
+# 3. EL EJECUTABLE (Tu función main)
+if __name__ == "__main__":
+    print("--- Registro de Personal ---")
+
+    # Creamos un empleado normal
+    emp1 = Empleado("Carlos", 1000)
+    # Al imprimirlo, Python ejecuta automáticamente el método __str__
+    print(emp1) 
+    print(f"Pago total de {emp1.nombre}: ${emp1.calcular_pago()}\n")
+
+    # Creamos un Gerente (Usa super() por detrás para construirse)
+    gerente1 = Gerente("Ana", 2500, 800)
+    print(gerente1)
+    print(f"Pago total de {gerente1.nombre}: ${gerente1.calcular_pago()}")
